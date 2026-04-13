@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wojtopedie-OFC</title>
+    <style>
+        body {
+            background: url('https://4kwallpapers.com/images/wallpapers/windows-xp-4089x2726-10769.jpg') no-repeat center center fixed;
+            background-size: cover;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0; padding: 20px; display: flex; justify-content: center;
+        }
+
+        /* --- STYLY OKNA --- */
+        .window {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(15px) saturate(150%);
+            -webkit-backdrop-filter: blur(15px) saturate(150%);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            width: 95%; max-width: 1200px; overflow: hidden;
+            display: flex; flex-direction: column;
+        }
+
+        .title-bar {
+            background: linear-gradient(to bottom, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0.1) 100%);
+            padding: 10px 15px; display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid rgba(0,0,0,0.1);
+        }
+
+        /* --- ROZVRŽENÍ STRÁNKY --- */
+        .app-body {
+            display: flex;
+            background: rgba(255, 255, 255, 0.9);
+            margin: 10px; border-radius: 4px;
+            min-height: 600px;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar {
+            width: 200px;
+            background: #f6f6f6;
+            border-right: 1px solid #a2a9b1;
+            padding: 20px;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .sidebar img.wiki-logo {
+            width: 100%;
+            max-width: 120px;
+            display: block;
+            margin: 0 auto 20px auto;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 5px;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #a2a9b1;
+            border-radius: 2px;
+            box-sizing: border-box;
+        }
+
+        .search-btn {
+            background: #f8f9fa;
+            border: 1px solid #a2a9b1;
+            cursor: pointer;
+            border-radius: 2px;
+        }
+
+        .search-btn:hover { background: #e9ecef; }
+
+        .nav-links {
+            list-style: none; padding: 0; margin: 0;
+            font-size: 14px;
+        }
+        
+        .nav-links li { margin-bottom: 8px; }
+        
+        .nav-links a { 
+            text-decoration: none; 
+            color: #0645ad; 
+            cursor: pointer; 
+        }
+        
+        .nav-links a:hover { text-decoration: underline; }
+
+        .wiki-link {
+            color: #0645ad;
+            text-decoration: none;
+            cursor: pointer;
+            font-weight: bold;
+            border-bottom: 1px dotted #0645ad;
+        }
+
+        .wiki-link:hover {
+            text-decoration: underline;
+            border-bottom: none;
+        }
+
+        .main-article {
+            padding: 30px;
+            flex: 1;
+            color: #202122;
+            overflow-y: auto;
+        }
+
+        .wiki-page {
+            display: none;
+        }
+        
+        .wiki-page.active {
+            display: block;
+        }
+
+        .official-tag { font-style: italic; color: #555; font-size: 0.9em; margin-bottom: 15px; display: inline-block; }
+
+        /* --- GALERIE --- */
+        .gallery {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px; margin-top: 20px; padding: 15px;
+            background: #f8f9fa; border: 1px solid #a2a9b1;
+        }
+        .gallery-item { text-align: center; font-size: 11px; }
+        .gallery-item img { 
+            width: 100%; height: 150px; object-fit: cover; 
+            border: 1px solid #ccc; cursor: pointer; transition: 0.2s;
+        }
+        .gallery-item img:hover { transform: scale(1.02); border-color: #3399ff; }
+        h1 { border-bottom: 1px solid #a2a9b1; font-family: serif; margin-top: 0; }
+
+        /* --- FOTO OVERLAY --- */
+        #photo-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); z-index: 1000; justify-content: center; align-items: center; overflow: auto;
+        }
+        .aero-modal {
+            background: rgba(255, 255, 255, 0.3); backdrop-filter: blur(20px) saturate(180%); -webkit-backdrop-filter: blur(20px) saturate(180%);
+            border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 10px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.6); text-align: center;
+        }
+        .aero-modal img {
+            max-width: 80%; max-height: 80vh; object-fit: contain; border-radius: 4px; border: 1px solid rgba(0,0,0,0.2);
+        }
+
+        /* --- 404 ERROR --- */
+        .error-404 { text-align: center; margin-top: 50px; }
+        .error-404 h1 { font-size: 60px; color: #d33; border: none; margin-bottom: 10px; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        .error-404 h2 { color: #555; }
+
+        /* --- AGE GATE --- */
+        .age-gate-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.4); z-index: 9999;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .win7-dialog {
+            width: 450px;
+            background: linear-gradient(to bottom, #dceefc 0%, #abc1d9 100%);
+            border: 1px solid #6d8ba9; border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.6), inset 0 0 2px white;
+            padding: 4px; font-family: 'Segoe UI', sans-serif;
+        }
+
+        .win7-title-bar {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 4px 10px; color: #1e395b; font-size: 12px;
+        }
+
+        .win7-body {
+            background: white; border: 1px solid #999;
+            display: flex; padding: 20px; gap: 15px;
+        }
+
+        .win7-icon { width: 48px; height: 48px; }
+
+        .win7-message h2 { margin: 0 0 10px 0; font-size: 15px; color: #003399; font-weight: normal; }
+        .win7-message p { margin: 0; font-size: 13px; color: #333; }
+
+        .win7-footer {
+            background: #f0f0f0; border: 1px solid #999; border-top: none;
+            padding: 12px; display: flex; justify-content: flex-end; gap: 8px;
+        }
+
+        .win7-btn {
+            min-width: 80px; padding: 4px 10px;
+            background: linear-gradient(to bottom, #f2f2f2 0%, #ebebeb 50%, #dddddd 51%, #cfcfcf 100%);
+            border: 1px solid #707070; border-radius: 3px;
+            font-size: 12px; cursor: pointer; box-shadow: inset 0 1px white;
+        }
+
+        .win7-btn:hover {
+            background: linear-gradient(to bottom, #e9f5ff 0%, #d8ebf9 50%, #bddef5 51%, #abd3ee 100%);
+            border-color: #3c7fb1;
+        }
+
+        /* Video Container */
+        .video-wrapper {
+            margin-top: 20px; 
+            border: 3px solid #ffd700; 
+            border-radius: 8px; 
+            overflow: hidden; 
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: #000;
+        }
+    </style>
+</head>
+<body>
+
+<div id="age-gate" class="age-gate-overlay">
+    <div class="win7-dialog">
+        <div class="win7-title-bar">
+            <span>Zabezpečení systému Windows</span>
+            <span style="font-weight: bold; cursor: default;">✕</span>
+        </div>
+        <div class="win7-body">
+            <img class="win7-icon" src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/PEGI_3.svg/250px-PEGI_3.svg.png" alt="">
+            <div class="win7-message">
+                <h2>Upozornění 3+</h2>
+                <p>Tento obsah může být nevhodný nebo divný. Je ti více než 3 roky? Vojta to potřebuje vědět.</p>
+            </div>
+        </div>
+        <div class="win7-footer">
+            <button class="win7-btn" onclick="acceptAge()">Ano</button>
+            <button class="win7-btn" onclick="declineAge()">Ne</button>
+        </div>
+    </div>
+</div>
+
+<div id="photo-overlay" onclick="closePhoto()">
+    <div class="aero-modal" onclick="event.stopPropagation()">
+        <div style="text-align: right; margin-bottom: 5px;">
+            <span style="color: white; cursor: pointer; font-weight: bold; background: rgba(0,0,0,0.3); padding: 5px 10px; border-radius: 5px;" onclick="closePhoto()">✕ Zavřít okno</span>
+        </div>
+        <img id="modal-img" src="" alt="Zvětšený náhled">
+        <p id="modal-caption" style="color: white; font-weight: bold; text-shadow: 1px 1px 3px black; font-size: 1.2em; margin-top: 10px;"></p>
+    </div>
+</div>
+
+<div class="window">
+    <div class="title-bar">
+        <div style="color:white; text-shadow: 0 0 5px black;">Wojtopedie-OFC</div>
+        <div style="color:white; font-family: monospace;">[ _ ▢ X ]</div>
+    </div>
+
+    <div class="app-body">
+        
+        <div class="sidebar">
+            <img src="https://upload.wikimedia.org/wikipedia/commons/c/c0/Wikipedia-in-Sunglasses.png" class="wiki-logo" alt="Logo">
+            
+            <div class="search-container">
+                <input type="text" id="searchInput" class="search-box" placeholder="Hledat..." onkeydown="checkEnter(event)">
+                <button class="search-btn" onclick="executeSearch()" title="Hledat">🔍</button>
+            </div>
+            
+            <ul class="nav-links">
+                <li><a onclick="switchPage('nikolka')">Nikolka</a></li>
+                <li><a onclick="switchPage('vojta')">Vojta</a></li>
+                <li><a onclick="switchPage('aneta')">Aneta</a></li>
+                <li><a onclick="switchPage('barbora')">Barbora</a></li>
+                <li><a onclick="switchPage('lukas')">Lukáš</a></li>
+            </ul>
+        </div>
+
+        <div class="main-article">
+            
+            <div id="page-nikolka" class="wiki-page active">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Nikolka</h1>
+                <p>Takže nikolka je divná exiscence s věkem 8 let. Moskově však meně to je asi -120 let. ale to nevadí ona je jen mentálně postižená má takzvaní <a onclick="switchPage('syndrom')" class="wiki-link">Vojtův syndrom</a> jestli jí někdy uvidíte vem te nohy na ramena a zmiste</p>
+                <p>Vzhed vypada jako <a onclick="switchPage('skeleton')" class="wiki-link">skeleton z minecraftu</a> <img src="https://minecraft.wiki/images/thumb/Skeleton_JE6_BE4.png/100px-Skeleton_JE6_BE4.png?85786" alt="Nikolka 1" style="vertical-align: middle;"></p>
+                <p>a má blondate vlasy, pracuju s pc 3 roky a do ted nevím jak se píše n a d s háčkem</p>
+                <p><strong>Narození:</strong> 17.05 2017<br><strong>Umrtí:</strong> zatím nejisté</p>
+                <h2>Galerie Nikolky</h2>
+                <div class="gallery">
+                    <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcREllfOT7mYtlzpatnaYrAI0G3CIJKclTlzeQ&s" alt="První fotka" onclick="openPhoto(this)"><p>První fotka</p></div>
+                    <div class="gallery-item"><img src="https://i.pinimg.com/222x/8e/9d/95/8e9d955abb924fc28286e5bc711c4445.jpg" alt="Nikoky první vystoupení" onclick="openPhoto(this)"><p>Nikoky první vystoupení</p></div>
+                    <div class="gallery-item"><img src="https://czechtheworld.com/wp-content/uploads/2020/03/Co-ud%C4%9Bl%C3%A1-blond%C3%BDna-kdy%C5%BE-se-rozb%C4%9Bhne-proti-blond%C3%BDn%C4%9B_-Rozbije-zrcadlo..jpg" alt="Nikolky první make up" onclick="openPhoto(this)"><p>Nikolky první make up</p></div>
+                    <div class="gallery-item"><img src="https://scontent.fprg1-1.fna.fbcdn.net/v/t39.30808-1/454607793_541130471578004_4514665159119571166_n.jpg?stp=dst-jpg_s200x200_tt6&_nc_cat=111&ccb=1-7&_nc_sid=e99d92&_nc_ohc=Al2yelQhP9oQ7kNvwHRA_P4&_nc_oc=AdqNJp2Oe8dRXBlkE1M_T1OWRtQ7Bx1BBJDXkBSllEaBMdBQY_nn3wldGc-YSsXV3LTywRC_RTgF3H_LAX8ev63e&_nc_zt=24&_nc_ht=scontent.fprg1-1.fna&_nc_gid=v5DrAg8vJFMHJTbApPxTBg&_nc_ss=7a389&oh=00_Af3SedbyPNisuPbxvp4eYByc81fAoWgGH5PoduNnxsuK9w&oe=69E0208B" alt="Nikolky máma" onclick="openPhoto(this)"><p>Nikolky máma</p></div>
+                </div>
+            </div>
+
+            <div id="page-vojta" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Vojta</h1>
+                <p>Nejvyšší tvůrce, programátor této stránky a vrchní architekt vzhledu Windows 7. Majitel patentu na takzvaný <a onclick="switchPage('syndrom')" class="wiki-link">Vojtův syndrom</a>.</p>
+                <p>Vzhled 3 roky neviděl slunce ani trávu <img src="https://media.tenor.com/OM_UgGQ6yI4AAAAM/talos-computer.gif" style="vertical-align: middle;"></p>
+                <p>Na rozdíl od jiných neumí napsat ň na klávesnici s návodem.</p>
+                <p><strong>Narození:</strong> 11.04 2011<br><strong>Umrtí:</strong> nikdy</p>
+                <h2>Galerie Vojty</h2>
+                <div class="gallery">
+                    <div class="gallery-item"><img src="https://preview.redd.it/ryan-beckford-black-hackerman-matrix-hack-meme-hd-template-v0-jbcj0uqbihg41.jpg?width=640&crop=smart&auto=webp&s=41837e2debb5dfb69ba45b614e1434665cc63cf8" alt="První Hackovaní" onclick="openPhoto(this)"><p>První Hackovaní</p></div>
+                    <div class="gallery-item"><img src="https://media.tenor.com/yoDf2V4bGzQAAAAe/hacker.png" alt="když šel poprvé do restaurace" onclick="openPhoto(this)"><p>když šel poprvé do restaurace</p></div>
+                    <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR77-f8xSPgejNXINTzXtvoBWTFyF4MLXaFjQ&s" alt="Vojta šel po prvé do fitka" onclick="openPhoto(this)"><p>Vojta šel po prvé do fitka</p></div>
+                    <div class="gallery-item"><img src="https://www.globalts.com/images/easyblog_shared/August_2016/8-15-16/b2ap3_thumbnail_y_u_no_got_memes_400.jpg" alt="Vojta když csko" onclick="openPhoto(this)"><p>Vojta když csko</p></div>
+                </div>
+            </div>
+
+            <div id="page-aneta" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Aneta</h1>
+                <p>Aneta je Segara Nikoly ale narozdíl od Nikoly je uplní opak podle, podle Nikoly výpovědi <strong>"Aneta Když jde spát tak se líbá s polštářek a představuje se že to je Tobík"</strong></p>
+                <p>Vzhel Anety je velmi podobná jako Nikola <img src="https://pe-images.s3.amazonaws.com/essentials/image-quality/horse.jpg" style="vertical-align: middle; width: 100px;"></p>
+                <p>Aneta se dát poznat velmi rychle když vás uvidí začne křičet a odevírat pusu a bude vás honit do té doby dokud jí nedáte <a onclick="switchPage('nuggetky')" class="wiki-link">chicken nugetky</a>.</p>
+                <p><strong>Narození:</strong> 03.03 2014<br><strong>Umrtí:</strong> Co já vím</p>
+                <h2>Galerie Anety</h2>
+                <div class="gallery">
+                    <div class="gallery-item"><img src="https://www.databazeyoutuberu.cz/cdn/var/youtubers/24/silhouette/fattypillow-silueta_sm.png" alt="Výpečky se zelím" onclick="openPhoto(this)"><p>Výpečky se zelím</p></div>
+                    <div class="gallery-item"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSKSXKjxs7rhNOoceQEKnRR6bFAtNK2YyXg5w&s" alt="Tobík" onclick="openPhoto(this)"><p>Tobík</p></div>
+                    <div class="gallery-item"><img src="https://i.pinimg.com/236x/d1/28/27/d128276da81dfee9817fcd54246058f8.jpg" alt="Aneta když jít ven" onclick="openPhoto(this)"><p>Aneta když jít ven</p></div>
+                    <div class="gallery-item"><img src="https://www.komik.cz/dir_obrazky/p/prava_svickova.jpg" alt="Svíčková" onclick="openPhoto(this)"><p>Svíčková</p></div>
+                </div>
+            </div>
+
+            <div id="page-skeleton" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Skeleton z Minecraftu</h1>
+                <p>Skeleton (česky kostlivec) je nebezpečný lukostřelec z populární kostičkované hry. Vzhledem k tomu, že nemá žádné maso a je tvořen jen kostmi, je vědecky dokázáno, že se jedná o přímou předlohu Nikolky.</p>
+                <img src="https://minecraft.wiki/images/thumb/Skeleton_JE6_BE4.png/150px-Skeleton_JE6_BE4.png" alt="Skeleton detail">
+            </div>
+
+            <div id="page-syndrom" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Vojtův syndrom</h1>
+                <p>Vojtův syndrom je velmi vzácná a neléčitelná nemoc postihující především vývojáře Wojtopedie a občas i Nikolku. Mezi hlavní klinické příznaky patří:</p>
+                <ul>
+                    <li>Totální neschopnost napsat písmeno <strong>ň</strong>.</li>
+                    <li>Extrémní alergie na slunce a ztráta schopnosti dotknout se trávy.</li>
+                    <li>Schopnost nevylézt ze svého pokoje více než 3 roky v kuse.</li>
+                </ul>
+                <p><img src="https://image.pmgstatic.com/cache/resized/w663/files/images/film/photos/159/581/159581876_b1775b.jpg" alt="Takhle dopadlo většina lidí co ho mělí" onclick="openPhoto(this)"></p>
+            </div>
+
+            <div id="page-nuggetky" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Chicken nugetky</h1>
+                <p>Svatý grál fastfoodu a momentálně jediné známé světové platidlo, které dokáže zastavit křičící Anetu.</p>
+                <div class="video-wrapper">
+                    <iframe width="100%" height="450" src="https://www.youtube.com/embed/h_CaoxnX_Vc" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+                </div>
+                <p>Skládá se převážně z kuřecího separátu a čiré zoufalosti. Pokud je nemáte u sebe, doporučujeme okamžitě utíkat.</p>
+            </div>
+
+            <div id="page-barbora" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Barbora</h1>
+                <p>Barbora je máma tří dětí Nikola Aneta Vojta je také znamá tím že se oběvuje ve vlogách na kanále SolaryS69.</p>
+                <p>Ve vlogách také získala pozici legendy, tajitu pozici získala v 2 vlogu v <strong>roce 2025</strong></p>
+                <p>Vzhled je neznámí exisutje 1 fotka která pochází z Turecka</p>
+                <div class="gallery">
+                    <div class="gallery-item"><img src="https://scontent.fprg1-1.fna.fbcdn.net/v/t39.30808-1/454607793_541130471578004_4514665159119571166_n.jpg?stp=dst-jpg_s200x200_tt6&_nc_cat=111&ccb=1-7&_nc_sid=e99d92&_nc_ohc=Al2yelQhP9oQ7kNvwHRA_P4&_nc_oc=AdqNJp2Oe8dRXBlkE1M_T1OWRtQ7Bx1BBJDXkBSllEaBMdBQY_nn3wldGc-YSsXV3LTywRC_RTgF3H_LAX8ev63e&_nc_zt=24&_nc_ht=scontent.fprg1-1.fna&_nc_gid=v5DrAg8vJFMHJTbApPxTBg&_nc_ss=7a389&oh=00_Af3SedbyPNisuPbxvp4eYByc81fAoWgGH5PoduNnxsuK9w&oe=69E0208B" alt="Dobrý den" onclick="openPhoto(this)"><p>Dobrý den</p></div>
+                </div>
+            </div>
+
+            <div id="page-lukas" class="wiki-page">
+                <span class="official-tag">Wojtopedie-OFC</span>
+                <h1>Lukáš</h1>
+                <p>Lukáš je Táta 3 dětí Nikola Aneta Vojta je medialně známí na youtube kanále Lukáš Malý, kde lítá letadlem nebo jezdí na motorce.</p>
+                <p>Vzhled vypadá jako pilot <img src="https://play-lh.googleusercontent.com/0s7tCrNb0Igu-Ge2veXnS79m4pNuskItrhXPNBLA0Bjwd6OeM1lC2vYsSA530xKCV7oXKjEHb-f5qrUblOzU=w600-h300-pc0xffffff-pd"></p>
+                <p>Lukáš je taky velmi skušení s práci v garáži kde je vše parkside.</p>
+
+                <h2>Galerie Lukáše</h2>
+                <div class="gallery">
+                    <div class="gallery-item"><img src="https://play-lh.googleusercontent.com/G4LQUKOp3SW5-uMeEY-UlwzgO8Z3bYvbQ2AA2A4PW0rzZof89cTutCCRRuOo--rAat0" alt="Parkside" onclick="openPhoto(this)"><p>Parkside</p></div>
+                    <div class="gallery-item"><img src="https://www.irozhlas.cz/sites/default/files/styles/zpravy_otvirak_velky/public/images/03421207.jpeg" alt="Letadlo" onclick="openPhoto(this)"><p>Letadlo</p></div>
+                    <div class="gallery-item"><img src="https://www.motobikes.cz/ew/ew_images/image?EwImage=f4ba1ea1-2935-4829-b52e-017f3d37a7fe&Filter=40be874e-33ea-4ce1-bb96-86bbe0f4ddf2" alt="Motorka" onclick="openPhoto(this)"><p>Motorka</p></div>
+                    <div class="gallery-item"><img src="https://www.splneny-sen.cz/fotky82377/fotos/_vyr_20494_ei_1727775320770-removebg-preview.webp" alt="Práce" onclick="openPhoto(this)"><p>Práce</p></div>
+                </div>
+            </div>
+
+            <div id="page-error" class="wiki-page">
+                <div class="error-404">
+                    <h1>ERROR 404</h1>
+                    <h2>Not Found</h2>
+                    <p>Jejda! Tato osoba nebo téma v naší databázi neexistuje.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // === GLITCH EFFECT ===
+    const glitchStyle = document.createElement('style');
+    glitchStyle.innerHTML = `
+        .glitch-active {
+            animation: vojtaGlitch 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94) both;
+        }
+        @keyframes vojtaGlitch {
+            0%   { transform: translate(0); opacity: 0; }
+            10%  { transform: translate(-10px, 5px) skewX(-15deg); opacity: 1; filter: invert(0.4); }
+            20%  { transform: translate(10px, -5px) skewX(15deg); filter: hue-rotate(90deg); }
+            100% { transform: translate(0); opacity: 1; filter: none; }
+        }
+    `;
+    document.head.appendChild(glitchStyle);
+
+    function openPhoto(element) {
+        const modal = document.getElementById('photo-overlay');
+        const modalImg = document.getElementById('modal-img');
+        const modalCaption = document.getElementById('modal-caption');
+        modal.style.display = "flex";
+        modalImg.src = element.src;
+        modalCaption.innerText = element.alt;
+    }
+
+    function closePhoto() {
+        document.getElementById('photo-overlay').style.display = "none";
+    }
+
+    function switchPage(pageId) {
+        const pages = document.querySelectorAll('.wiki-page');
+        pages.forEach(page => {
+            page.classList.remove('active');
+            page.classList.remove('glitch-active');
+        });
+        
+        const activePage = document.getElementById('page-' + pageId);
+        if (activePage) {
+            activePage.classList.add('active');
+            void activePage.offsetWidth; 
+            activePage.classList.add('glitch-active');
+        }
+    }
+
+    function checkEnter(event) {
+        if (event.key === 'Enter') executeSearch();
+    }
+
+    function executeSearch() {
+        let query = document.getElementById('searchInput').value.toLowerCase().trim();
+        if (query === "") return;
+        
+        const validPages = {
+            'nikolka': 'nikolka', 'nikola': 'nikolka',
+            'vojta': 'vojta', 'aneta': 'aneta',
+            'barbora': 'barbora', 'bara': 'barbora', 'bára': 'barbora',
+            'lukas': 'lukas', 'lukáš': 'lukas',
+            'skeleton': 'skeleton', 'minecraft': 'skeleton',
+            'syndrom': 'syndrom', 'vojtův syndrom': 'syndrom',
+            'nugetky': 'nuggetky', 'nuggety': 'nuggetky', 'chicken nugetky': 'nuggetky'
+        };
+        
+        if (validPages[query]) {
+            switchPage(validPages[query]);
+        } else {
+            switchPage('error');
+        }
+        document.getElementById('searchInput').value = '';
+    }
+
+    function acceptAge() {
+        document.getElementById('age-gate').style.display = 'none';
+    }
+
+    function declineAge() {
+        window.location.href = "https://www.google.com"; 
+    }
+</script>
+
+</body>
+</html>
